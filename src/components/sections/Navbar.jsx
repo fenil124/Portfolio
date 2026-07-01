@@ -1,115 +1,197 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Menu, X } from 'lucide-react'
+import { navLinks, personal } from '../../data/portfolioData'
+import { useActiveSection } from '../../hooks/useActiveSection'
 
-const links = [
-  { label: 'Skills', href: '#skills', num: '01' },
-  { label: 'Projects', href: '#projects', num: '02' },
-  { label: 'Contact', href: '#contact', num: '03' },
-]
+const sectionIds = navLinks.map((l) => l.href.replace('#', ''))
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const activeSection = useActiveSection(sectionIds)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 60)
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
+    return () => { document.body.style.overflow = '' }
   }, [open])
+
+  const handleNavClick = (href) => {
+    setOpen(false)
+    const el = document.querySelector(href)
+    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
     <>
+      {/* ── Desktop nav ─────────────────────────────────────────────────── */}
       <motion.nav
-        initial={{ y: -60, opacity: 0 }}
+        initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
-          scrolled ? 'border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl' : 'border-transparent bg-transparent'
-        }`}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+        role="navigation"
+        aria-label="Main navigation"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 sm:px-8 lg:px-10">
-          <a href="#hero" className="flex items-center gap-2 text-sm font-semibold tracking-[0.25em] text-zinc-100 uppercase" onClick={() => setOpen(false)}>
-            Fenil Suhagiya
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+        <div
+          className={`flex w-full max-w-5xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-500 ${
+            scrolled
+              ? 'glass-strong shadow-glass'
+              : 'bg-transparent'
+          }`}
+        >
+          {/* Logo */}
+          <a
+            href="#hero"
+            onClick={() => handleNavClick('#hero')}
+            className="group flex items-center gap-2.5"
+            aria-label="Fenil Suhagiya — home"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-secondary font-bold text-bg text-sm shadow-neon-blue transition-transform duration-300 group-hover:scale-110">
+              {personal.initials}
+            </div>
+            <span className="hidden text-sm font-semibold text-white sm:block">
+              {personal.name}
+            </span>
           </a>
 
-          <ul className="hidden items-center gap-8 md:flex">
-            {links.map((link, index) => (
-              <motion.li
-                key={link.label}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 + 0.35 }}
-              >
-                <a href={link.href} className="text-sm text-zinc-400 transition hover:text-white">
-                  {link.label}
-                </a>
-              </motion.li>
-            ))}
+          {/* Desktop links */}
+          <ul className="hidden items-center gap-1 md:flex" role="list">
+            {navLinks.map((link, i) => {
+              const isActive = activeSection === link.href.replace('#', '')
+              return (
+                <motion.li
+                  key={link.label}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.07 + 0.3 }}
+                >
+                  <a
+                    href={link.href}
+                    onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
+                    className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200 ${
+                      isActive ? 'text-accent' : 'text-muted hover:text-white'
+                    }`}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-indicator"
+                        className="absolute inset-0 rounded-lg bg-accent/10"
+                        transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                      />
+                    )}
+                  </a>
+                </motion.li>
+              )
+            })}
           </ul>
 
+          {/* Hire Me CTA */}
           <motion.a
             href="#contact"
+            onClick={(e) => { e.preventDefault(); handleNavClick('#contact') }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.65 }}
-            className="hidden rounded-full border border-blue-500/40 bg-blue-600/90 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 md:inline-flex"
+            transition={{ delay: 0.7 }}
+            className="hidden rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent transition-all duration-300 hover:bg-accent hover:text-bg hover:shadow-neon-blue md:inline-flex"
           >
             Hire Me
           </motion.a>
 
+          {/* Mobile menu button */}
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-100 md:hidden"
-            onClick={() => setOpen((value) => !value)}
-            aria-label="Toggle menu"
+            className="flex h-9 w-9 items-center justify-center rounded-xl glass text-white md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
           >
-            <div className="flex flex-col gap-1.5">
-              <span className={`h-0.5 w-4 rounded-full bg-current transition ${open ? 'translate-y-2 rotate-45' : ''}`} />
-              <span className={`h-0.5 w-4 rounded-full bg-current transition ${open ? 'opacity-0' : ''}`} />
-              <span className={`h-0.5 w-4 rounded-full bg-current transition ${open ? '-translate-y-2 -rotate-45' : ''}`} />
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              {open ? (
+                <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <X size={18} />
+                </motion.span>
+              ) : (
+                <motion.span key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <Menu size={18} />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
       </motion.nav>
 
+      {/* ── Mobile drawer ───────────────────────────────────────────────── */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 top-16 z-40 bg-[#0d0d0d] px-6 py-8 md:hidden"
-          >
-            <ul className="flex flex-col gap-6">
-              {links.map((link, index) => (
-                <motion.li
-                  key={link.label}
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.07 + 0.08 }}
+          <>
+            {/* Backdrop */}
+            <motion.div
+              key="backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-bg/80 backdrop-blur-sm md:hidden"
+              onClick={() => setOpen(false)}
+            />
+            {/* Drawer */}
+            <motion.div
+              key="drawer"
+              id="mobile-menu"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed right-0 top-0 z-50 flex h-full w-72 flex-col glass-strong px-6 pt-20 pb-8 md:hidden"
+            >
+              <ul className="flex flex-col gap-2" role="list">
+                {navLinks.map((link, i) => {
+                  const isActive = activeSection === link.href.replace('#', '')
+                  return (
+                    <motion.li
+                      key={link.label}
+                      initial={{ opacity: 0, x: 30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.06 + 0.1 }}
+                    >
+                      <a
+                        href={link.href}
+                        onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
+                        className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                          isActive ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-white/5 hover:text-white'
+                        }`}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <span className="font-mono text-xs text-accent/50">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        {link.label}
+                      </a>
+                    </motion.li>
+                  )
+                })}
+              </ul>
+
+              <div className="mt-auto">
+                <a
+                  href="#contact"
+                  onClick={(e) => { e.preventDefault(); handleNavClick('#contact') }}
+                  className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-accent to-cyan-400 px-4 py-3 text-sm font-bold text-bg shadow-neon-blue"
                 >
-                  <a href={link.href} className="flex items-center gap-3 text-lg text-zinc-200" onClick={() => setOpen(false)}>
-                    <span className="text-sm text-blue-400">{link.num}.</span>
-                    {link.label}
-                  </a>
-                </motion.li>
-              ))}
-              <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.28 }}>
-                <a href="#contact" className="inline-flex rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white" onClick={() => setOpen(false)}>
                   Hire Me
                 </a>
-              </motion.li>
-            </ul>
-          </motion.div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

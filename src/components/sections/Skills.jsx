@@ -1,173 +1,170 @@
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useState, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import { skills, marqueeItems } from '../../data/portfolioData'
+import SectionHeader from '../ui/SectionHeader'
+import { staggerContainer, fadeInUp, progressBar } from '../../utils/animations'
 
-const SKILLS = [
-  {
-    name: "HTML5",
-    color: "#E44D26",
-    desc: "Semantic, accessible markup",
-    icon: "https://cdn.simpleicons.org/html5/E44D26",
-  },
-  {
-    name: "CSS3",
-    color: "#264DE4",
-    desc: "Layouts, Flexbox & animations",
-    icon: "https://img.icons8.com/color/css3.png",
-  },
-  {
-    name: "JavaScript",
-    color: "#F0DB4F",
-    desc: "ES6+, DOM, async/await",
-    icon: "https://cdn.simpleicons.org/javascript/F0DB4F",
-  },
-  {
-    name: "Tailwind CSS",
-    color: "#38BDF8",
-    desc: "Utility-first design system",
-    icon: "https://cdn.simpleicons.org/tailwindcss/38BDF8",
-  },
-  {
-    name: "React",
-    color: "#61DAFB",
-    desc: "Components, hooks, state",
-    icon: "https://cdn.simpleicons.org/react",
-  },
-];
+const TABS = ['Frontend', 'Tools']
 
-const TOOLS = [
-  {
-    name: "Git",
-    color: "#F05032",
-    icon: "https://cdn.simpleicons.org/git/F05032",
-  },
-  {
-    name: "GitHub",
-    color: "#e6e6e6",
-    icon: "https://cdn.simpleicons.org/github/e6e6e6",
-  },
-  {
-    name: "VS Code",
-    color: "#007ACC",
-    icon: "https://img.icons8.com/color/144/visual-studio-code-2019.png",
-  },
-];
-
-const MARQUEE_ITEMS = [
-  "HTML5",
-  "CSS3",
-  "JavaScript",
-  "Tailwind CSS",
-  "React",
-  "Vite",
-  "Git",
-  "GitHub",
-  "VS Code",
-  "Responsive Design",
-];
-
-export default function Skills() {
-  const headingRef = useRef(null);
-  const isHeadingVisible = useInView(headingRef, {
-    once: true,
-    margin: "-80px",
-  });
+function SkillCard({ skill, index }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '-40px' })
 
   return (
-    <section id="skills" className="relative py-24 sm:py-28">
-      <div className="mx-auto max-w-6xl px-6 sm:px-8 lg:px-10">
-        <motion.div
-          ref={headingRef}
-          initial={{ opacity: 0, y: 20 }}
-          animate={isHeadingVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.55 }}
-          className="max-w-2xl"
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      variants={fadeInUp}
+      custom={index}
+      transition={{ delay: index * 0.07 }}
+      whileHover={{ y: -6, scale: 1.02 }}
+      className="group relative overflow-hidden rounded-2xl glass p-5 shadow-card transition-all duration-300 hover:border-white/20 hover:shadow-glass-hover"
+    >
+      {/* Subtle accent glow on hover */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        style={{ background: `radial-gradient(circle at top left, ${skill.color}15, transparent 60%)` }}
+      />
+
+      <div className="relative flex items-start gap-4">
+        {/* Icon */}
+        <div
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10"
+          style={{ backgroundColor: `${skill.color}18` }}
         >
-          <p className="mb-4 text-sm font-mono uppercase tracking-[0.25em] text-zinc-500">
-            My Arsenal
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
-            Skills & <span className="text-blue-400">Tools</span>
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-zinc-400">
-            Technologies I use to craft modern, responsive, and accessible web
-            experiences.
-          </p>
-        </motion.div>
+          <img src={skill.icon} alt={skill.name} className="h-6 w-6 object-contain" loading="lazy" />
+        </div>
+
+        {/* Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-white">{skill.name}</h3>
+            <span className="font-mono text-xs text-muted">{skill.level}%</span>
+          </div>
+          <p className="mt-1 text-sm text-muted">{skill.desc}</p>
+
+          {/* Progress bar */}
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              variants={progressBar(skill.level)}
+              className="h-full rounded-full"
+              style={{ background: `linear-gradient(90deg, ${skill.color}, ${skill.color}90)` }}
+            />
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+function ToolChip({ tool, index }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.08 }}
+      whileHover={{ scale: 1.05, y: -2 }}
+      className="flex items-center gap-3 rounded-2xl glass p-4 shadow-card transition-all duration-300 hover:border-white/20"
+    >
+      <div
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10"
+        style={{ backgroundColor: `${tool.color}18` }}
+      >
+        <img src={tool.icon} alt={tool.name} className="h-5 w-5 object-contain" loading="lazy" />
+      </div>
+      <div>
+        <p className="font-semibold text-white text-sm">{tool.name}</p>
+        <p className="text-xs text-muted">{tool.desc}</p>
+      </div>
+    </motion.div>
+  )
+}
+
+export default function Skills() {
+  const [activeTab, setActiveTab] = useState('Frontend')
+
+  return (
+    <section id="skills" className="section-pad relative" aria-label="Skills and tools">
+      {/* Background blob */}
+      <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full opacity-8" style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.3) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+
+      <div className="container-max">
+        <SectionHeader
+          label="My Arsenal"
+          title="Skills & Tools"
+          subtitle="Technologies I use to craft modern, responsive, and accessible web experiences."
+        />
+
+        {/* ── Tabs ─────────────────────────────────────────────── */}
+        <div className="mt-10 flex gap-2">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`relative rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
+                activeTab === tab
+                  ? 'text-accent'
+                  : 'text-muted hover:text-white'
+              }`}
+            >
+              {activeTab === tab && (
+                <motion.div
+                  layoutId="skill-tab"
+                  className="absolute inset-0 rounded-xl bg-accent/10"
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                />
+              )}
+              <span className="relative">{tab}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* ── Skill cards ──────────────────────────────────────── */}
+        <div className="mt-8">
+          {activeTab === 'Frontend' && (
+            <motion.div
+              key="frontend"
+              variants={staggerContainer(0.07, 0)}
+              initial="hidden"
+              animate="visible"
+              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            >
+              {skills.frontend.map((skill, i) => (
+                <SkillCard key={skill.name} skill={skill} index={i} />
+              ))}
+            </motion.div>
+          )}
+
+          {activeTab === 'Tools' && (
+            <motion.div
+              key="tools"
+              variants={staggerContainer(0.07, 0)}
+              initial="hidden"
+              animate="visible"
+              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            >
+              {skills.tools.map((tool, i) => (
+                <ToolChip key={tool.name} tool={tool} index={i} />
+              ))}
+            </motion.div>
+          )}
+        </div>
       </div>
 
-      <div className="mt-10 overflow-hidden border-y border-white/10 bg-white/5 py-4">
-        <div className="flex w-max animate-[marquee_20s_linear_infinite] gap-6 whitespace-nowrap text-sm text-zinc-400">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
-            <span key={`${item}-${index}`} className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+      {/* ── Infinite marquee ticker ───────────────────────────── */}
+      <div className="mt-16 overflow-hidden border-y border-white/5 bg-white/[0.02] py-4">
+        <div className="flex w-max animate-marquee gap-8 whitespace-nowrap">
+          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            <span key={`${item}-${i}`} className="flex items-center gap-3 text-sm text-zinc-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent/60" />
               {item}
             </span>
           ))}
         </div>
       </div>
-
-      <div className="mx-auto mt-16 max-w-6xl px-6 sm:px-8 lg:px-10">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {SKILLS.map((skill, index) => (
-            <motion.article
-              key={skill.name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: index * 0.07, duration: 0.45 }}
-              className="rounded-2xl border border-white/10 bg-zinc-950/70 p-5 shadow-lg shadow-black/20"
-            >
-              <div className="flex items-start gap-4">
-                <div
-                  className="rounded-xl border border-white/10 bg-white/5 p-3"
-                  style={{ backgroundColor: `${skill.color}15` }}
-                >
-                  <img
-                    src={skill.icon}
-                    alt={skill.name}
-                    className="h-6 w-6 object-contain"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-zinc-100">
-                    {skill.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">
-                    {skill.desc}
-                  </p>
-                </div>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-
-        <div className="mt-10 rounded-2xl border border-white/10 bg-zinc-950/70 p-6">
-          <p className="text-sm font-mono uppercase tracking-[0.25em] text-zinc-500">
-            Dev Tools
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {TOOLS.map((tool, index) => (
-              <motion.div
-                key={tool.name}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-300"
-              >
-                <span className="h-4 w-4">
-                  <img
-                    src={tool.icon}
-                    alt={tool.name}
-                    className="h-4 w-4 object-contain"
-                  />
-                </span>
-                {tool.name}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
     </section>
-  );
+  )
 }
